@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: expense-analyzer
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/state
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
