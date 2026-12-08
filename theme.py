@@ -128,7 +128,8 @@ def metric_card(icon, title, value, delta=None, unit="%", invert=False, note="vs
         css = "flat" if delta == 0 else ("up" if good else "down")
         text = f"{arrow} {abs(delta):.1f}{unit} {note}"
         change = f'<div class="delta {css}">{text}</div>'
-    return (f'<div class="card"><div class="top"><span class="icon">{icon}</span>{html.escape(title)}</div>'
+    icon_html = f'<span class="icon">{icon}</span>' if icon else ""
+    return (f'<div class="card"><div class="top">{icon_html}{html.escape(title)}</div>'
             f'<div class="value">{html.escape(str(value))}</div>{change}</div>')
 
 
@@ -162,7 +163,7 @@ def goal_card(name, status, progress, amount_text, facts):
     progress is 0 to 1; facts = [(label, value), ...]. The goal name is typed by the user, so it is escaped."""
     colour = GOAL_COLOURS[status]
     width = min(max(progress, 0), 1) * 100
-    return (f'<div class="budget goal"><div class="row"><span><b>🎯 {html.escape(name)}</b></span>'
+    return (f'<div class="budget goal"><div class="row"><span><b>{html.escape(name)}</b></span>'
             f'<span class="badge" style="color:{colour};border-color:{colour}">{status}</span></div>'
             f'<div class="bar"><div class="fill" style="width:{width:.1f}%;background:{colour}"></div></div>'
             f'<div class="progress">{html.escape(amount_text)} saved ({width:.0f}%)</div>{chips(facts)}</div>')

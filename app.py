@@ -22,7 +22,7 @@ import theme as th
 import tts
 from parser import MissingColumnError, parse_statement
 
-st.set_page_config(page_title="Expense Analyzer", page_icon="💸", layout="wide")
+st.set_page_config(page_title="Expense Analyzer", layout="wide")
 st.markdown(th.CSS, unsafe_allow_html=True)        # the dark fintech look (see theme.py)
 
 # --- Remember things between reruns (Streamlit re-runs this whole file on every click) -------
@@ -107,18 +107,17 @@ def categorize(parsed):
 
 
 # --- Sidebar: navigation + upload ------------------------------------------------------------
-st.sidebar.markdown('<div class="brand"><span class="logo">💸</span><div><div class="name">Expense Analyzer</div>'
+st.sidebar.markdown('<div class="brand"><div><div class="name">Expense Analyzer</div>'
                     '<div class="tag">Know where your money goes</div></div></div>', unsafe_allow_html=True)
-PAGE_ICONS = {"Dashboard": "📊", "Transactions": "🧾", "Insights": "✨", "Goals": "🎯", "Model": "🧠"}
-page = st.sidebar.radio("Go to", list(PAGE_ICONS), format_func=lambda p: f"{PAGE_ICONS[p]}  {p}",
-                        label_visibility="collapsed")
+PAGES = ["Dashboard", "Transactions", "Insights", "Goals", "Model"]
+page = st.sidebar.radio("Go to", PAGES, label_visibility="collapsed")
 st.sidebar.markdown('<div class="sidebar-spacer"></div>', unsafe_allow_html=True)   # pushes the upload box down
 
-uploads = st.sidebar.file_uploader("📤 Upload your bank / UPI statement(s)", type=["csv", "xlsx", "xls"],
+uploads = st.sidebar.file_uploader("Upload bank or UPI statement(s)", type=["csv", "xlsx", "xls"],
                                    accept_multiple_files=True,
                                    help="You can add statements from several banks or UPI apps at once.")
-st.sidebar.caption("🔒 " + PRIVACY_NOTE)
-if st.sidebar.button("🧪 Try with sample data", help="Loads a fake statement so you can explore the app"):
+st.sidebar.caption(PRIVACY_NOTE)
+if st.sidebar.button("Try with sample data", help="Loads a sample statement so you can explore the app"):
     st.session_state.source = "sample"                    # the newest choice (button or upload) wins
 upload_ids = tuple(f.file_id for f in uploads)            # changes when a file is added or removed
 if uploads and upload_ids != st.session_state.get("seen_upload"):
@@ -162,7 +161,7 @@ def ask_labels(files):
 
 def show_upload_summary(summary):
     """Rows per file, duplicates removed and self transfers found (only after a multi-file upload)."""
-    with st.sidebar.expander("📋 Upload summary", expanded=True):
+    with st.sidebar.expander("Upload summary", expanded=True):
         # just two columns: the sidebar is narrow, and the labels are already shown in the boxes above
         st.dataframe(pd.DataFrame(summary["files"], columns=["File", "Rows"]), hide_index=True, width="stretch")
         st.markdown(f"Duplicates removed: **{summary['duplicates_removed']}**")
@@ -221,18 +220,18 @@ def source_filter(table, key):
 # Page 1: Dashboard
 # =================================================================================================
 def show_dashboard(table):
-    st.title("📊 Dashboard")
+    st.title("Dashboard")
     table = an.filter_transactions(table, source=source_filter(table, "dashboard_source"))   # everything below uses this
 
     # --- Summary cards: spent / income / savings / savings %, each with the change vs last month ---
     s = an.summary(table)
     mom = an.month_over_month(table)
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.markdown(th.metric_card("💸", "Total spent", an.inr(s["spent"]), mom["spent"], invert=True), unsafe_allow_html=True)
-    c2.markdown(th.metric_card("🔁", "Transfers out", an.inr(s["transfers"]), mom["transfers"], invert=True), unsafe_allow_html=True)
-    c3.markdown(th.metric_card("💰", "Income", an.inr(s["income"]), mom["income"]), unsafe_allow_html=True)
-    c4.markdown(th.metric_card("🏦", "Savings", an.inr(s["savings"]), mom["savings"]), unsafe_allow_html=True)
-    c5.markdown(th.metric_card("📈", "Savings %", "-" if s["savings_pct"] is None else f"{s['savings_pct']:.1f}%",
+    c1.markdown(th.metric_card("", "Total spent", an.inr(s["spent"]), mom["spent"], invert=True), unsafe_allow_html=True)
+    c2.markdown(th.metric_card("", "Transfers out", an.inr(s["transfers"]), mom["transfers"], invert=True), unsafe_allow_html=True)
+    c3.markdown(th.metric_card("", "Income", an.inr(s["income"]), mom["income"]), unsafe_allow_html=True)
+    c4.markdown(th.metric_card("", "Savings", an.inr(s["savings"]), mom["savings"]), unsafe_allow_html=True)
+    c5.markdown(th.metric_card("", "Savings %", "-" if s["savings_pct"] is None else f"{s['savings_pct']:.1f}%",
                                mom["savings_pct"], unit=" pts"), unsafe_allow_html=True)
     st.caption("Spending = debits except Transfers (shown separately). Credits (salary, refunds) count as income. "
                "Savings = income - spent."
@@ -295,7 +294,7 @@ def show_dashboard(table):
 # Page 2: Transactions (search, filters, and the category correction editor)
 # =================================================================================================
 def show_transactions(table):
-    st.title("🧾 Transactions")
+    st.title("Transactions")
 
     # --- Filters ---
     source = source_filter(table, "transactions_source")
@@ -375,7 +374,7 @@ def show_transactions(table):
 # Page 3: Model (retrain with the saved corrections)
 # =================================================================================================
 def show_model():
-    st.title("🧠 Model")
+    st.title("Model")
     n_corrections = len(current_corrections())
     st.write(f"Saved corrections: **{n_corrections}**  |  Current model: **{st.session_state.bundle['name']}**")
 
@@ -408,10 +407,10 @@ def show_model():
         d = None if key is None or not result else (result["after"][key] - result["before"][key]) * 100
         col.markdown(th.metric_card(icon, title, value, d, unit=" pts", note="since retrain"), unsafe_allow_html=True)
 
-    card(col1, "🎯", "Hybrid (rules + ML), messy set", f"{scores['hybrid']:.1%}", "hybrid")
-    card(col2, "🤖", "ML only, messy set", f"{scores['ml_only']:.1%}", "ml_only")
+    card(col1, "", "Hybrid (rules + ML), messy set", f"{scores['hybrid']:.1%}", "hybrid")
+    card(col2, "", "ML only, messy set", f"{scores['ml_only']:.1%}", "ml_only")
     if result:
-        card(col3, "🧪", "Held-out split (incl. corrections)", f"{result['bundle']['clean_accuracy']:.1%}")
+        card(col3, "", "Held-out split (incl. corrections)", f"{result['bundle']['clean_accuracy']:.1%}")
         st.caption(f"Retrained on the original data + {result['bundle']['n_corrections']} correction(s).")
 
 
@@ -422,7 +421,7 @@ STATUS_ICON = {"ok": "🟢", "warning": "🟡", "over": "🔴"}
 
 
 def show_insights(table):
-    st.title("✨ Insights")
+    st.title("Insights")
 
     # --- 1. Unusual spends ---
     st.markdown(th.section("Unusual spends"), unsafe_allow_html=True)
@@ -548,7 +547,7 @@ def show_ai_report(table, month, budgets):
         result = st.session_state[key]
         st.write(result["summary"])
         for tip in result["tips"]:
-            st.markdown(f"- 💡 {tip}")
+            st.markdown(f"- {tip}")
         show_listen(result, month, language)
     return language                                           # the download uses the same language
 
@@ -556,7 +555,7 @@ def show_ai_report(table, month, budgets):
 def show_listen(report, month, language):
     """'Listen to report': Gemini reads the summary and tips aloud. Logic lives in tts.py."""
     key = tts.audio_cache_key(month, language)                # saved audio: one for each month and language
-    clicked = st.button("🔊 Listen to report")
+    clicked = st.button("Listen to report")
     st.caption("Listen sends only the report text above to Gemini.")
     if clicked and key not in st.session_state:               # already made? then no new call (and no count)
         if not rp.take_call(st.session_state, "calls_speech", tts.SPEECH_LIMIT):
@@ -588,7 +587,7 @@ def show_download(table, month, budgets, language):
                   else f"Generate the AI report in {rp.LANGUAGES[language]} first if you want it included.")
                + " It contains your merchant and goal names, so share it with care.")
     st.download_button(
-        "📥 Download monthly report",
+        "Download monthly report",
         # a function = the report is only built when the button is clicked, not on every rerun.
         # It is built in memory and sent to the browser: no file is written on the server (works on Streamlit Cloud).
         data=lambda: ex.build_report_html(table, month.to_timestamp(), budgets, goals, ai_report),
@@ -603,7 +602,7 @@ def show_download(table, month, budgets, language):
 # Page 5: Goals (savings goals). Logic lives in goals.py
 # =================================================================================================
 def show_goals(table):
-    st.title("🎯 Goals")
+    st.title("Goals")
     goals = current_goals()
     savings = gl.recent_savings(table)             # whole statement: all accounts together
 
@@ -616,7 +615,7 @@ def show_goals(table):
                "that month is left out.")
 
     # --- Add a goal ---
-    with st.expander("➕ Add a goal", expanded=not goals):
+    with st.expander("Add a goal", expanded=not goals):
         with st.form("add_goal"):
             name = st.text_input("Goal name", placeholder="e.g. Laptop")
             c1, c2, c3 = st.columns(3)
@@ -654,7 +653,7 @@ def show_goal(goal, r, goals, spend_by_category):
     """One goal: status card with progress bar, advice, and update / delete controls."""
     due = dt.date.fromisoformat(goal["target_date"])
     if r["reached"]:
-        reach_text = "Reached 🎉"
+        reach_text = "Reached"
     elif r["reach_date"] is None:
         reach_text = "Never at your current rate"
     else:
@@ -675,7 +674,7 @@ def show_goal(goal, r, goals, spend_by_category):
         cuts, uncovered = gl.suggest_cuts(r["gap"], spend_by_category)
         st.markdown(f"**To close the gap of {an.inr(r['gap'])}/month:**")
         for cut in cuts:
-            st.markdown(f"- ✂️ {gl.cut_text(cut)}")
+            st.markdown(f"- {gl.cut_text(cut)}")
         if uncovered >= 1:
             st.warning(f"Cuts of up to {gl.MAX_CUT:.0%} in {', '.join(gl.CUTTABLE)} still leave "
                        f"{an.inr(uncovered)}/month short. Try a later date or a smaller target.")
@@ -696,14 +695,14 @@ def show_goal(goal, r, goals, spend_by_category):
 def show_empty_state():
     """Friendly screen shown until a statement is uploaded."""
     st.markdown(
-        '<div class="hero"><div class="big">💸</div><h2>Upload a statement to get started</h2>'
+        '<div class="hero"><h2>Upload a statement to get started</h2>'
         '<div class="sub">Drop your bank or UPI statement in the sidebar, or click <b>Try with sample data</b>.</div>'
         '<div class="steps">'
         '<div class="step"><span class="n">1</span><br>Download your statement as <b>CSV or Excel</b> '
         'from your bank or UPI app.</div>'
         '<div class="step"><span class="n">2</span><br>Drop the file into the <b>upload box</b> in the sidebar.</div>'
         '<div class="step"><span class="n">3</span><br>Explore your <b>dashboard, insights</b> and AI report.</div>'
-        '</div><div class="sub" style="margin-top:22px">🔒 ' + PRIVACY_NOTE + ' Account numbers and UPI IDs are masked, '
+        '</div><div class="sub" style="margin-top:22px">' + PRIVACY_NOTE + ' Account numbers and UPI IDs are masked, '
         'and only totals are ever sent to the AI.</div></div>', unsafe_allow_html=True)
 
 
